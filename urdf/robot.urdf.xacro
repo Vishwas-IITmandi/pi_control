@@ -1,0 +1,82 @@
+<?xml version="1.0"?>
+<robot name="pi_robot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <xacro:property name="base_link_width" value="0.2"/>
+    <xacro:property name="base_link_length" value="0.3"/>
+    <xacro:property name="base_link_height" value="0.1"/>
+
+    <xacro:property name="wheel_radius" value="0.05"/>
+    <xacro:property name="wheel_width" value="0.04"/>
+    <xacro:property name="wheel_ygap" value="0.02"/>
+    <xacro:property name="wheel_zoff" value="0.05"/>
+    <xacro:property name="wheel_xoff" value="0.1"/>
+
+    <link name="base_link">
+        <visual>
+            <geometry>
+                <box size="${base_link_length} ${base_link_width} ${base_link_height}"/>
+            </geometry>
+            <material name="blue">
+                <color rgba="0.0 0.0 1.0 1.0"/>
+            </material>
+        </visual>
+        <collision>
+            <geometry>
+                <box size="${base_link_length} ${base_link_width} ${base_link_height}"/>
+            </geometry>
+        </collision>
+    </link>
+
+    <xacro:macro name="wheel" params="prefix x_reflect y_reflect">
+        <link name="${prefix}_wheel_link">
+            <visual>
+                <geometry>
+                    <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+                </geometry>
+                <material name="black">
+                    <color rgba="0.0 0.0 0.0 1.0"/>
+                </material>
+            </visual>
+            <collision>
+                <geometry>
+                    <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+                </geometry>
+            </collision>
+        </link>
+
+        <joint name="${prefix}_wheel_joint" type="continuous">
+            <parent link="base_link"/>
+            <child link="${prefix}_wheel_link"/>
+            <origin xyz="${x_reflect*wheel_xoff} ${y_reflect*(wheel_width/2 + wheel_ygap)} -${wheel_zoff}" rpy="0 1.5707 1.5707"/>
+            <axis xyz="0 0 1"/>
+        </joint>
+    </xacro:macro>
+
+    <xacro:wheel prefix="front_left" x_reflect="1" y_reflect="1"/>
+    <xacro:wheel prefix="front_right" x_reflect="1" y_reflect="-1"/>
+    <xacro:wheel prefix="rear_left" x_reflect="-1" y_reflect="1"/>
+    <xacro:wheel prefix="rear_right" x_reflect="-1" y_reflect="-1"/>
+
+    <ros2_control name="PiRobotHardware" type="system">
+        <hardware>
+            <plugin>pi_robot_firmware/PiRobotHardware</plugin>
+        </hardware>
+        <joint name="front_left_wheel_joint">
+            <command_interface name="velocity"/>
+            <state_interface name="velocity"/>
+        </joint>
+        <joint name="front_right_wheel_joint">
+            <command_interface name="velocity"/>
+            <state_interface name="velocity"/>
+        </joint>
+        <joint name="rear_left_wheel_joint">
+            <command_interface name="velocity"/>
+            <state_interface name="velocity"/>
+        </joint>
+        <joint name="rear_right_wheel_joint">
+            <command_interface name="velocity"/>
+            <state_interface name="velocity"/>
+        </joint>
+    </ros2_control>
+
+</robot>

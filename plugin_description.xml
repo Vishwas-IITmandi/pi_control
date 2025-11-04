@@ -1,0 +1,9 @@
+<library path="pi_robot_firmware_hardware">
+  <class name="pi_robot_firmware/PiRobotHardware"
+         type="pi_robot_firmware::PiRobotHardware"
+         base_class_type="hardware_interface::SystemInterface">
+    <description>
+      Hardware interface for a 4-wheel Raspberry Pi robot with pigpio.
+    </description>
+  </class>
+</library>
